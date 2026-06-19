@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CricScore Pro - Premium Cricket Scoring & Super Over Tracker</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Theme Toggle & Header -->
+  <header class="app-header">
+    <div class="header-logo">
+      <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M6 12h12M12 6v12"></path>
+      </svg>
+      <h1>CricScore <span>Pro</span></h1>
+    </div>
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+        <!-- Sun Icon (Light Mode) -->
+        <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Moon Icon (Dark Mode) -->
+        <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <button id="reset-match-btn" class="btn btn-outline" style="display: none;">Reset Match</button>
+    </div>
+  </header>
+
+  <main class="app-container">
+    
+    <!-- SECTION 1: MATCH SETUP -->
+    <section id="setup-screen" class="card setup-card">
+      <div class="card-header">
+        <h2>Configure New Match</h2>
+        <p class="subtitle">10 Overs Match • 5th Over Super Over Mode (2x Runs, -10 Wicket Penalty)</p>
+      </div>
+      
+      <form id="setup-form" onsubmit="event.preventDefault();">
+        <div class="teams-setup-grid">
+          <!-- TEAM 1 SETUP -->
+          <div class="team-setup-column">
+            <div class="input-group">
+              <label for="team1-name">Team 1 Name</label>
+              <input type="text" id="team1-name" value="Titans" required placeholder="Enter Team 1 Name">
+            </div>
+            <div class="players-list-container">
+              <h3>Team 1 Roster (11 Players)</h3>
+              <div class="players-inputs" id="team1-players-inputs">
+                <!-- Javascript will generate 11 input fields -->
+              </div>
+            </div>
+          </div>
+
+          <!-- TEAM 2 SETUP -->
+          <div class="team-setup-column">
+            <div class="input-group">
+              <label for="team2-name">Team 2 Name</label>
+              <input type="text" id="team2-name" value="Warriors" required placeholder="Enter Team 2 Name">
+            </div>
+            <div class="players-list-container">
+              <h3>Team 2 Roster (11 Players)</h3>
+              <div class="players-inputs" id="team2-players-inputs">
+                <!-- Javascript will generate 11 input fields -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="start-toss-btn" class="btn btn-primary btn-large">Proceed to Toss</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SECTION 2: TOSS SYSTEM -->
+    <section id="toss-screen" class="card toss-card hidden">
+      <div class="card-header centered">
+        <h2>The Toss</h2>
+        <p class="subtitle">Flip a coin or choose the toss winner manually</p>
+      </div>
+
+      <div class="toss-container">
+        <div class="toss-selector-row">
+          <div class="toss-team-card" id="toss-team1">
+            <h3 id="toss-team1-label">Team 1</h3>
+            <button class="btn btn-secondary select-toss-winner-btn" data-team="team1">Won Toss</button>
+          </div>
+          
+          <div class="toss-vs">VS</div>
+
+          <div class="toss-team-card" id="toss-team2">
+            <h3 id="toss-team2-label">Team 2</h3>
+            <button class="btn btn-secondary select-toss-winner-btn" data-team="team2">Won Toss</button>
+          </div>
+        </div>
+
+        <div class="toss-randomizer">
+          <button id="auto-toss-btn" class="btn btn-outline-primary">🪙 Auto Toss (Flip Coin)</button>
+          <div id="toss-animation" class="coin-animation hidden">Flipping...</div>
+          <div id="toss-result-text" class="toss-result-message hidden"></div>
+        </div>
+
+        <div id="toss-decision-container" class="toss-decision hidden">
+          <h4>Decision</h4>
+          <p id="toss-decision-statement">Titans won the toss and elected to...</p>
+          <div class="decision-buttons">
+            <button class="btn btn-primary select-decision-btn" data-decision="bat">🏏 BAT</button>
+            <button class="btn btn-primary select-decision-btn" data-decision="bowl">🥎 BOWL</button>
+          </div>
+        </div>
+
+        <div class="form-actions centered hidden" id="start-match-action">
+          <button id="start-match-btn" class="btn btn-success btn-large">Start Match Innings 1</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ACTIVE SCOREKEEPER DASHBOARD -->
+    <section id="match-screen" class="match-dashboard hidden">
+      
+      <!-- SUPER OVER MODE BANNER -->
+      <div id="super-over-banner" class="super-over-banner hidden">
+        <div class="super-over-flame">🔥</div>
+        <div class="super-over-content">
+          <h3>SUPER OVER MODE ACTIVATED</h3>
+          <p>5th Over: Runs scored off deliveries are <strong>DOUBLED</strong>. Wickets penalize <strong>-10 Runs</strong>.</p>
+        </div>
+        <div class="super-over-flame">🔥</div>
+      </div>
+
+      <!-- MAIN SCORE DISPLAY CARD -->
+      <div class="score-display-card">
+        <div class="score-main-row">
+          <div class="batting-team-info">
+            <h2 id="live-batting-team">Titans</h2>
+            <span class="innings-badge" id="live-innings-num">Innings 1</span>
+          </div>
+          <div class="score-numbers">
+            <span id="live-score">0/0</span>
+            <span class="overs-text" id="live-overs">(0.0 Overs)</span>
+          </div>
+        </div>
+
+        <div class="score-sub-row">
+          <div class="run-rate-indicators">
+            <span class="indicator">CRR: <strong id="live-crr">0.00</strong></span>
+            <span class="indicator hidden" id="live-rrr-container">RRR: <strong id="live-rrr">0.00</strong></span>
+          </div>
+          <div class="target-indicator hidden" id="live-target-container">
+            <span>Target: <strong id="live-target">N/A</strong></span>
+            <span id="live-runs-needed" class="needed-text">Need X runs from Y balls</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME STATS GRID (BATSMEN AND BOWLER) -->
+      <div class="game-stats-grid">
+        <!-- BATSMEN STATUS -->
+        <div class="card batsman-status-card">
+          <div class="card-header compact">
+            <h3>Batting</h3>
+          </div>
+          <table class="live-table">
+            <thead>
+              <tr>
+                <th>Batsman</th>
+                <th class="centered">Runs</th>
+                <th class="centered">Balls</th>
+                <th class="centered">4s</th>
+                <th class="centered">6s</th>
+                <th class="centered">SR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="striker-row" class="striker-highlight">
+                <td class="player-name-cell"><span id="striker-name">Batsman 1</span> <span class="strike-marker">🏏</span></td>
+                <td class="centered" id="striker-runs">0</td>
+                <td class="centered" id="striker-balls">0</td>
+                <td class="centered" id="striker-4s">0</td>
+                <td class="centered" id="striker-6s">0</td>
+                <td class="centered" id="striker-sr">0.00</td>
+              </tr>
+              <tr id="nonstriker-row">
+                <td class="player-name-cell"><span id="nonstriker-name">Batsman 2</span></td>
+                <td class="centered" id="nonstriker-runs">0</td>
+                <td class="centered" id="nonstriker-balls">0</td>
+                <td class="centered" id="nonstriker-4s">0</td>
+                <td class="centered" id="nonstriker-6s">0</td>
+                <td class="centered" id="nonstriker-sr">0.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="partnership-container">
+            <span>Current Partnership: <strong id="live-partnership-runs">0</strong> runs (<span id="live-partnership-balls">0</span> balls)</span>
+          </div>
+        </div>
+
+        <!-- BOWLER STATUS -->
+        <div class="card bowler-status-card">
+          <div class="card-header compact">
+            <h3>Bowling</h3>
+          </div>
+          <table class="live-table">
+            <thead>
+              <tr>
+                <th>Bowler</th>
+                <th class="centered">Overs</th>
+                <th class="centered">Maidens</th>
+                <th class="centered">Runs</th>
+                <th class="centered">Wickets</th>
+                <th class="centered">Econ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="bowler-name">Bowler</td>
+                <td class="centered" id="bowler-overs">0.0</td>
+                <td class="centered" id="bowler-maidens">0</td>
+                <td class="centered" id="bowler-runs">0</td>
+                <td class="centered" id="bowler-wickets">0</td>
+                <td class="centered" id="bowler-econ">0.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="extras-container">
+            <span>Extras: <strong id="live-extras-total">0</strong> (W: <span id="live-extras-wides">0</span>, NB: <span id="live-extras-noballs">0</span>)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BALL BY BALL TIMELINE FOR THE OVER -->
+      <div class="card over-timeline-card">
+        <div class="timeline-header">
+          <h3>This Over:</h3>
+          <div class="balls-timeline" id="balls-timeline-list">
+            <!-- JavaScript will render the circles containing balls scored in current over -->
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN CONTROLS PANEL -->
+      <div class="card controls-card">
+        <div class="scorer-keypad">
+          <!-- Normal Run Actions -->
+          <div class="keypad-group runs-group">
+            <button class="btn btn-score" data-value="0">0</button>
+            <button class="btn btn-score" data-value="1">1</button>
+            <button class="btn btn-score" data-value="2">2</button>
+            <button class="btn btn-score" data-value="3">3</button>
+            <button class="btn btn-score btn-boundary" data-value="4">4</button>
+            <button class="btn btn-score btn-boundary" data-value="6">6</button>
+          </div>
+
+          <!-- Extras Actions -->
+          <div class="keypad-group extras-group">
+            <button class="btn btn-extra" id="wide-btn">Wide (+1)</button>
+            <button class="btn btn-extra" id="noball-btn">No Ball (+1)</button>
+          </div>
+
+          <!-- Dismissal Action -->
+          <div class="keypad-group wicket-group">
+            <button class="btn btn-wicket" id="wicket-btn">🔴 Wicket / Out</button>
+          </div>
+        </div>
+
+        <div class="controls-utility-row">
+          <button id="undo-btn" class="btn btn-utility btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="util-icon"><path d="M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+            Undo Ball
+          </button>
+          <button id="end-innings-early-btn" class="btn btn-utility btn-outline-danger">Declare/End Innings</button>
+        </div>
+      </div>
+
+      <!-- INNINGS 1 LIVE STATS PREVIEW (DURING INNINGS 2) -->
+      <div class="card scorecard-preview-card hidden" id="innings1-preview-card">
+        <div class="card-header collapsible" id="toggle-i1-preview">
+          <h3>Innings 1 Scorecard Summary</h3>
+          <span class="collapse-icon">▼</span>
+        </div>
+        <div class="collapse-content hidden" id="i1-preview-content">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DIALOGS & OVERLAYS (MODALS) -->
+    
+    <!-- WICKET DETAILS DIALOG -->
+    <div id="wicket-modal" class="modal hidden">
+      <div class="modal-content card">
+        <div class="card-header">
+          <h2>Wicket Details</h2>
+        </div>
+        <form id="wicket-form" onsubmit="event.preventDefault();">
+          <div class="input-group">
+            <label for="wicket-type">Type of Dismissal</label>
+            <select id="wicket-type" required>
+              <option value="bowled">Bowled</option>
+              <option value="caught">Caught</option>
+              <option value="lbw">LBW (Leg Before Wicket)</option>
+              <option value="runout">Run Out</option>
+              <option value="stumped">Stumped</option>
+              <option value="hitwicket">Hit Wicket</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <label for="wicket-batsman">Batsman Out</label>
+            <select id="wicket-batsman" required>
+              <!-- Populated dynamically: striker and non-striker names -->
+            </select>
+          </div>
+
+          <div class="input-group" id="fielder-group">
+            <label for="wicket-fielder">Fielder Name (If caught/runout/stumped)</label>
+            <input type="text" id="wicket-fielder" placeholder="Enter fielder name">
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline closeModalBtn">Cancel</button>
+            <button type="submit" id="confirm-wicket-btn" class="btn btn-danger">Confirm Wicket</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- NO BALL RUNS MODAL -->
+    <div id="noball-modal" class="modal hidden">
+      <div class="modal-content card">
+        <div class="card-header">
+          <h2>No Ball Scored Runs</h2>
+          <p class="subtitle" id="noball-subtitle">How many runs did the batsman score off the bat?</p>
+        </div>
+        <div class="noball-runs-grid">
+          <button class="btn btn-score noball-run-select" data-runs="0">0 Runs (Total +1 / +2)</button>
+          <button class="btn btn-score noball-run-select" data-runs="1">1 Run (Total +2 / +4)</button>
+          <button class="btn btn-score noball-run-select" data-runs="2">2 Runs (Total +3 / +6)</button>
+          <button class="btn btn-score noball-run-select" data-runs="3">3 Runs (Total +4 / +8)</button>
+          <button class="btn btn-score noball-run-select btn-boundary" data-runs="4">4 Runs (Total +5 / +10)</button>
+          <button class="btn btn-score noball-run-select btn-boundary" data-runs="6">6 Runs (Total +7 / +14)</button>
+        </div>
+        <div class="modal-actions centered">
+          <button class="btn btn-outline closeModalBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHOOSE NEW BATSMAN DIALOG -->
+    <div id="batsman-modal" class="modal hidden persistent">
+      <div class="modal-content card">
+        <div class="card-header">
+          <h2>Select Next Batsman</h2>
+          <p class="subtitle">Wicket fell! Select the incoming batsman from the roster.</p>
+        </div>
+        <div class="player-select-list" id="incoming-batsmen-list">
+          <!-- Populated dynamically with DNB players -->
+        </div>
+      </div>
+    </div>
+
+    <!-- CHOOSE NEW BOWLER DIALOG -->
+    <div id="bowler-modal" class="modal hidden persistent">
+      <div class="modal-content card">
+        <div class="card-header">
+          <h2>Select Bowler for Next Over</h2>
+          <p class="subtitle">Over completed! Select the bowler for the next over.</p>
+        </div>
+        <div class="player-select-list" id="next-bowler-list">
+          <!-- Populated dynamically with bowlers from the bowling roster -->
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: MATCH COMPLETE & SUMMARY VIEW -->
+    <section id="summary-screen" class="match-summary-card hidden">
+      <!-- WINNER ANNOUNCEMENT HERO -->
+      <div class="winner-hero">
+        <div class="trophy-icon">🏆</div>
+        <h2 id="winner-headline">Titans Won the Match!</h2>
+        <p id="winner-detail">Titans won by 15 runs</p>
+      </div>
+
+      <!-- MAN OF THE MATCH PANEL -->
+      <div class="card motm-card">
+        <div class="motm-icon">🎖️</div>
+        <div class="motm-content">
+          <h3>Man of the Match</h3>
+          <h2 id="motm-name">Player Name</h2>
+          <p id="motm-stats">42 runs (15 balls) & 2 wickets (1 over)</p>
+        </div>
+      </div>
+
+      <!-- SHARE & DOWNLOAD ROW -->
+      <div class="summary-actions-row">
+        <button id="download-scorecard-btn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="util-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Download Scorecard PDF / Print
+        </button>
+        <button id="share-summary-btn" class="btn btn-outline-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="util-icon"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          Share Match Summary
+        </button>
+        <button id="new-match-btn" class="btn btn-success">Start New Match</button>
+      </div>
+
+      <!-- SCORECARDS ACCORDIONS -->
+      <div class="detailed-scorecards-container">
+        <!-- INNINGS 1 DETAIL -->
+        <div class="card scorecard-detail-card">
+          <div class="card-header summary-innings-header">
+            <h3 id="summary-i1-team">Team 1 Scorecard</h3>
+            <span class="summary-innings-score" id="summary-i1-score">120/4 (10.0 Overs)</span>
+          </div>
+          <div class="scorecard-tables-container">
+            <h4>Batting</h4>
+            <table class="report-table" id="summary-i1-batting">
+              <thead>
+                <tr>
+                  <th>Batsman</th>
+                  <th>Dismissal</th>
+                  <th class="centered">Runs</th>
+                  <th class="centered">Balls</th>
+                  <th class="centered">4s</th>
+                  <th class="centered">6s</th>
+                  <th class="centered">SR</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+            
+            <div class="extras-partnership-report">
+              <div>Extras: <strong id="summary-i1-extras">0</strong></div>
+              <div>Total Score: <strong id="summary-i1-total">120/4 (10.0 Overs)</strong></div>
+            </div>
+
+            <h4>Fall of Wickets</h4>
+            <p class="fow-list" id="summary-i1-fow">-</p>
+
+            <h4>Bowling</h4>
+            <table class="report-table" id="summary-i1-bowling">
+              <thead>
+                <tr>
+                  <th>Bowler</th>
+                  <th class="centered">Overs</th>
+                  <th class="centered">Maidens</th>
+                  <th class="centered">Runs</th>
+                  <th class="centered">Wickets</th>
+                  <th class="centered">Econ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INNINGS 2 DETAIL -->
+        <div class="card scorecard-detail-card">
+          <div class="card-header summary-innings-header">
+            <h3 id="summary-i2-team">Team 2 Scorecard</h3>
+            <span class="summary-innings-score" id="summary-i2-score">105/6 (10.0 Overs)</span>
+          </div>
+          <div class="scorecard-tables-container">
+            <h4>Batting</h4>
+            <table class="report-table" id="summary-i2-batting">
+              <thead>
+                <tr>
+                  <th>Batsman</th>
+                  <th>Dismissal</th>
+                  <th class="centered">Runs</th>
+                  <th class="centered">Balls</th>
+                  <th class="centered">4s</th>
+                  <th class="centered">6s</th>
+                  <th class="centered">SR</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+
+            <div class="extras-partnership-report">
+              <div>Extras: <strong id="summary-i2-extras">0</strong></div>
+              <div>Total Score: <strong id="summary-i2-total">105/6 (10.0 Overs)</strong></div>
+            </div>
+
+            <h4>Fall of Wickets</h4>
+            <p class="fow-list" id="summary-i2-fow">-</p>
+
+            <h4>Bowling</h4>
+            <table class="report-table" id="summary-i2-bowling">
+              <thead>
+                <tr>
+                  <th>Bowler</th>
+                  <th class="centered">Overs</th>
+                  <th class="centered">Maidens</th>
+                  <th class="centered">Runs</th>
+                  <th class="centered">Wickets</th>
+                  <th class="centered">Econ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer no-print">
+    <p>&copy; 2026 CricScore Pro. All Rights Reserved. Built with Advanced Agentic Technology.</p>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- JavaScript file -->
+  <script src="app.js"></script>
+</body>
+</html>
